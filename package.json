@@ -1,0 +1,11 @@
+{
+  "name": "e-notulen-ai-kepahiang",
+  "version": "2.0.0",
+  "description": "Sistem E-Notulen AI & Tata Naskah Dinas (Permendagri No. 1 Tahun 2023) - Cloudflare Workers + D1 SQLite Edition",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

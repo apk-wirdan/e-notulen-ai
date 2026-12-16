@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Notulen AI — Sistem Notula Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Latar Aurora & Sensor Kursor -->
+  <div class="aurora-bg-container no-print">
+    <div class="aurora-blob blob-cyan"></div>
+    <div class="aurora-blob blob-purple"></div>
+    <div class="aurora-blob blob-pink"></div>
+  </div>
+  <div id="cursorAuroraLight" class="no-print"></div>
+
+  <!-- Input File Logo Tersembunyi (Khusus Super Admin) -->
+  <input type="file" id="hiddenLogoFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleCustomLogoUpload(this)" />
+
+  <!-- Template SVG Fallback Lambang Instansi -->
+  <template id="kepahiangLogoTemplate">
+    <svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" class="w-full h-full object-contain">
+      <path d="M100 8 L186 38 L176 142 C170 185 136 212 100 224 C64 212 30 185 24 142 L14 38 Z" fill="#1E3A8A" stroke="#F59E0B" stroke-width="8"/>
+      <path d="M100 22 L172 47 L164 138 C159 174 130 197 100 208 C70 197 41 174 36 138 L28 47 Z" fill="#0EA5E9" opacity="0.22"/>
+      <polygon points="100,34 108,56 132,56 112,70 120,92 100,78 80,92 88,70 68,56 92,56" fill="#FACC15"/>
+      <path d="M44 138 Q100 94 156 138 L146 172 Q100 196 54 172 Z" fill="#16A34A"/>
+      <rect x="64" y="138" width="72" height="10" rx="4" fill="#F8FAFC"/>
+      <text x="100" y="182" text-anchor="middle" fill="#FEF08A" font-family="serif" font-weight="bold" font-size="16">KEPAHIANG</text>
+    </svg>
+  </template>
+
+  <!-- Global Loader -->
+  <div id="globalLoader" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="holo-card rounded-3xl p-8 max-w-sm w-full text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-full border-4 border-cyan-400/30 border-t-cyan-400 animate-spin"></div>
+      <h3 id="loaderTitle" class="text-lg font-extrabold text-white">Memproses Data...</h3>
+      <p id="loaderSubtitle" class="text-sm text-slate-400">Mohon tunggu sebentar.</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LAYAR LOGIN AMAN (MURNI EMAIL + PASSWORD, TANPA LOGIN CEPAT)          -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xl no-print">
+    <div class="holo-card rounded-3xl p-8 sm:p-10 w-full max-w-md space-y-6">
+      <div class="text-center space-y-3">
+        <div class="logo-slot w-20 h-20 mx-auto"></div>
+        <div>
+          <h1 class="text-2xl font-extrabold text-aurora">E-NOTULEN AI</h1>
+          <p id="loginOrgSubtitle" class="text-xs font-semibold tracking-wider uppercase text-slate-400 mt-1">
+            Pemerintah Kabupaten Kepahiang &bull; Tata Naskah Dinas
+          </p>
+        </div>
+      </div>
+
+      <div id="loginErrorMsg" class="hidden p-3.5 rounded-2xl bg-pink-950/80 border border-pink-500/50 text-pink-200 text-xs font-semibold"></div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="loginEmailInput" class="block text-xs font-bold text-slate-300 mb-1.5">Email Terdaftar</label>
+          <input id="loginEmailInput" type="email" required autocomplete="username"
+            placeholder="Masukkan alamat email Anda"
+            class="holo-input w-full rounded-2xl px-4 py-3 text-sm" />
+        </div>
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-bold text-slate-300 mb-1.5">Password</label>
+          <input id="loginPasswordInput" type="password" required autocomplete="current-password"
+            placeholder="Masukkan password Anda"
+            class="holo-input w-full rounded-2xl px-4 py-3 text-sm" />
+        </div>
+        <button type="submit" class="btn-aurora w-full py-3.5 rounded-2xl font-extrabold text-sm shadow-lg keep-white">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk ke Sistem
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-slate-400 pt-2 border-t border-white/10">
+        Akses khusus pengguna terdaftar &bull; Cloudflare Workers + D1
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APP SHELL UTAMA                                                       -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden relative z-10 min-h-screen flex">
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="sidebar-glass w-72 shrink-0 flex flex-col justify-between p-4 no-print">
+      <div class="space-y-6">
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="logo-slot w-11 h-11 shrink-0"></div>
+            <div class="sidebar-text truncate">
+              <div class="font-extrabold text-base text-aurora leading-tight">E-NOTULEN AI</div>
+              <div id="sidebarOrgName" class="text-[11px] text-slate-400 truncate">Pemerintah Kabupaten Kepahiang</div>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" title="Lipat/Perluas Sidebar" class="p-2 rounded-xl text-slate-300 hover:bg-white/10">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+
+        <nav class="space-y-2">
+          <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn nav-btn-active w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-sm">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <span class="sidebar-text">Dashboard</span>
+          </button>
+          <button id="nav-create" onclick="switchView('create')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
+            <i class="fa-solid fa-circle-plus w-5 text-center"></i>
+            <span class="sidebar-text">Buat Rapat Baru</span>
+          </button>
+          <button id="nav-list" onclick="switchView('list')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
+            <i class="fa-solid fa-folder-open w-5 text-center"></i>
+            <span class="sidebar-text">Daftar Rapat</span>
+          </button>
+          <button id="nav-workspace" onclick="openLatestMeetingWorkspace('notulen')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
+            <i class="fa-solid fa-microphone-lines w-5 text-center"></i>
+            <span class="sidebar-text">Workspace AI</span>
+          </button>
+          <button id="nav-users" onclick="switchView('users')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
+            <i class="fa-solid fa-users-gear w-5 text-center"></i>
+            <span class="sidebar-text">Hak Akses User</span>
+          </button>
+          <button id="nav-branding" onclick="openModalBranding()" class="hidden nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-amber-300 font-semibold text-sm">
+            <i class="fa-solid fa-building-shield w-5 text-center"></i>
+            <span class="sidebar-text">Instansi & Logo</span>
+          </button>
+          <button id="nav-settings" onclick="openModalApiKey()" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
+            <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+            <span class="sidebar-text">Pengaturan AI</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="space-y-2 pt-4 border-t border-white/10">
+        <button onclick="openModalChangePassword()" class="nav-btn w-full flex items-center space-x-4 px-4 py-2.5 rounded-2xl text-slate-300 font-semibold text-xs">
+          <i class="fa-solid fa-key w-5 text-center"></i>
+          <span class="sidebar-text">Ganti Password</span>
+        </button>
+        <button onclick="logoutApp()" class="nav-btn w-full flex items-center space-x-4 px-4 py-2.5 rounded-2xl text-pink-300 font-semibold text-xs">
+          <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+          <span class="sidebar-text">Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Konten -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="topbar-glass sticky top-0 z-20 px-6 py-3.5 flex items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative hidden md:block w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" placeholder="Cari judul rapat atau unit/OPD..." oninput="handleGlobalSearch(this.value)"
+              class="holo-input w-full rounded-xl pl-9 pr-4 py-2 text-xs" />
+          </div>
+          <span id="currentDateBadge" class="text-xs font-semibold text-slate-400 hidden lg:inline-block"></span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang"
+            class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200 hover:bg-white/10">
+            <i id="themeToggleIcon" class="fa-solid fa-sun text-amber-400 mr-1"></i>
+            <span id="themeToggleText">Terang</span>
+          </button>
+
+          <button id="aiBadgeStatus" onclick="openModalApiKey()" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-pink-500/20 border border-pink-400/40 text-pink-300">
+            <i class="fa-solid fa-key mr-1.5"></i> Set API Key AI
+          </button>
+
+          <div class="text-right">
+            <div id="headerUserName" class="text-sm font-extrabold text-white leading-tight">-</div>
+            <div id="headerUserRole" class="text-[11px] text-slate-400">-</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Toast Notification -->
+      <div id="toastAlert" class="hidden mx-6 mt-4 p-4 rounded-2xl flex items-center justify-between no-print">
+        <div class="flex items-center gap-3">
+          <i id="toastIcon" class="fa-solid fa-circle-check text-xl"></i>
+          <span id="toastMessage" class="text-sm font-semibold"></span>
+        </div>
+        <button onclick="document.getElementById('toastAlert').classList.add('hidden')" class="text-xs opacity-70 hover:opacity-100">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Main Views -->
+      <main class="flex-1 p-6 space-y-6">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="space-y-6">
+          <div class="holo-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p id="dashboardOrgBadge" class="text-xs font-bold uppercase tracking-wider text-cyan-400">PEMERINTAH KABUPATEN KEPAHIANG</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                Selamat Datang, <span id="welcomeUserName" class="text-aurora">Pengguna</span>
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">Rekam rapat, transkripsikan otomatis dengan Gemini AI, dan cetak Notula A4 resmi siap tanda tangan.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="switchView('create')" class="btn-aurora px-5 py-3 rounded-2xl text-sm font-extrabold keep-white">
+                <i class="fa-solid fa-plus mr-2"></i> Agenda Rapat Baru
+              </button>
+              <button onclick="refreshData(true)" class="px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-slate-200 hover:bg-white/10">
+                <i class="fa-solid fa-rotate mr-1.5"></i> Sinkronkan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="holo-card rounded-2xl p-5">
+              <div class="text-xs font-bold text-slate-400">Total Agenda Rapat</div>
+              <div id="statTotalRapat" class="text-3xl font-extrabold text-white mt-2">0</div>
+            </div>
+            <div class="holo-card rounded-2xl p-5">
+              <div class="text-xs font-bold text-slate-400">Notulen Selesai</div>
+              <div id="statTotalSelesai" class="text-3xl font-extrabold text-cyan-400 mt-2">0</div>
+            </div>
+            <div class="holo-card rounded-2xl p-5">
+              <div class="text-xs font-bold text-slate-400">Poin Tindak Lanjut</div>
+              <div id="statTotalTL" class="text-3xl font-extrabold text-purple-400 mt-2">0</div>
+            </div>
+            <div class="holo-card rounded-2xl p-5">
+              <div class="text-xs font-bold text-slate-400">Pengguna Terdaftar</div>
+              <div id="statTotalUsers" class="text-3xl font-extrabold text-pink-400 mt-2">0</div>
+            </div>
+          </div>
+
+          <div class="holo-card rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-white">Rapat Terbaru</h3>
+              <button onclick="switchView('list')" class="text-xs font-bold text-cyan-400 hover:underline">Lihat Semua →</button>
+            </div>
+            <div id="recentMeetingsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: BUAT RAPAT -->
+        <section id="view-create" class="hidden space-y-6">
+          <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto">
+            <h2 class="text-xl font-extrabold text-white mb-1">Buat Agenda Rapat Baru</h2>
+            <p class="text-xs text-slate-400 mb-6">Lengkapi metadata rapat untuk kop surat dan lembar pengesahan Notula.</p>
+
+            <form id="createMeetingForm" onsubmit="submitNewMeeting(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Nama OPD / Divisi / Unit Kerja</label>
+                  <input id="f_nama_opd" type="text" required class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Nomor Surat Undangan</label>
+                  <input id="f_nomor_undangan" type="text" placeholder="005/142/BKD/2026" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Judul / Agenda Rapat</label>
+                <input id="f_judul_rapat" type="text" required placeholder="Contoh: Rapat Koordinasi Evaluasi Anggaran TA 2026" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Tanggal</label>
+                  <input id="f_tanggal" type="date" required class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Waktu Mulai (WIB)</label>
+                  <input id="f_waktu_mulai" type="time" value="09:00" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Waktu Selesai</label>
+                  <input id="f_waktu_selesai" type="text" value="Selesai" placeholder="Selesai / 12:00 WIB" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Tempat / Ruang Rapat</label>
+                <input id="f_tempat" type="text" required value="Ruang Rapat Utama" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Nama Pimpinan Rapat</label>
+                  <input id="f_pimpinan_nama" type="text" required placeholder="Nama Pimpinan" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Jabatan Pimpinan</label>
+                  <input id="f_pimpinan_jabatan" type="text" required placeholder="Sekretaris Daerah / Direktur" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">NIP / ID Pegawai (Opsional)</label>
+                  <input id="f_pimpinan_nip" type="text" placeholder="Kosongkan jika tidak ada" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Nama Notulis</label>
+                  <input id="f_notulis_nama" type="text" required class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">NIP / ID Notulis (Opsional)</label>
+                  <input id="f_notulis_nip" type="text" placeholder="Opsional" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Catatan Awal / Konteks untuk AI</label>
+                <textarea id="f_catatan_sementara" rows="3" placeholder="Poin-poin pokok atau istilah khusus agar transkripsi AI lebih akurat..." class="holo-input w-full rounded-xl p-3.5 text-sm"></textarea>
+              </div>
+
+              <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="switchView('list')" class="px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Batal</button>
+                <button type="submit" class="btn-aurora px-6 py-2.5 rounded-xl text-sm font-extrabold keep-white">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan & Buka Workspace
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW: DAFTAR RAPAT -->
+        <section id="view-list" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-xl font-extrabold text-white">Daftar Agenda & Arsip Notulen</h2>
+            <div class="flex flex-wrap gap-2.5">
+              <input id="searchInput" type="text" oninput="renderMeetingsTable()" placeholder="Cari judul / unit..." class="holo-input rounded-xl px-4 py-2 text-xs w-56" />
+              <select id="filterStatusSelect" onchange="renderMeetingsTable()" class="holo-input rounded-xl px-3.5 py-2 text-xs font-bold">
+                <option value="ALL">Semua Status</option>
+                <option value="Draft">Draft</option>
+                <option value="Proses">Proses</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Disahkan">Disahkan</option>
+              </select>
+              <button onclick="switchView('create')" class="btn-aurora px-4 py-2 rounded-xl text-xs font-extrabold keep-white">
+                <i class="fa-solid fa-plus mr-1"></i> Rapat Baru
+              </button>
+            </div>
+          </div>
+
+          <div class="holo-card rounded-3xl overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-xs uppercase text-slate-400">
+                  <th class="py-4 px-6">Agenda & Unit/OPD</th>
+                  <th class="py-4 px-5">Tanggal & Waktu</th>
+                  <th class="py-4 px-5">Pimpinan</th>
+                  <th class="py-4 px-5">Status</th>
+                  <th class="py-4 px-6 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="meetingsTableBody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW: WORKSPACE EDITOR & AI -->
+        <section id="view-workspace" class="hidden space-y-5">
+          <div class="holo-card rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 id="wsJudulRapat" class="text-xl font-extrabold text-white">-</h2>
+              <div id="wsMetaRapat" class="flex flex-wrap gap-4 text-xs text-slate-400"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="wsStatusRapat" class="holo-input rounded-xl px-3.5 py-2 text-xs font-bold">
+                <option value="Draft">Draft</option>
+                <option value="Proses">Proses</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Disahkan">Disahkan</option>
+              </select>
+              <button onclick="saveEditorChanges()" class="btn-aurora px-4 py-2 rounded-xl text-xs font-extrabold keep-white">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Notulen
+              </button>
+              <button onclick="openPrintView()" class="px-4 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold hover:bg-purple-500/30">
+                <i class="fa-solid fa-print mr-1.5"></i> Cetak A4
+              </button>
+            </div>
+          </div>
+
+          <div class="holo-card rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-sm font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-cyan-400"></i>
+                Asisten AI Transkripsi & Perangkum Notula
+              </div>
+              <p class="text-xs text-slate-400">Rekam langsung dari mikrofon atau unggah file audio rapat (MP3/WAV/M4A/WebM, maks. 15 MB).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="recTimer" class="hidden px-3 py-1.5 rounded-xl bg-pink-500/20 text-pink-300 font-mono text-xs font-bold">00:00</span>
+              <button id="btnStartRec" onclick="startLiveRecording()" class="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-extrabold keep-white">
+                <i class="fa-solid fa-circle-dot mr-1.5"></i> Mulai Rekam
+              </button>
+              <button id="btnStopRec" onclick="stopLiveRecording()" class="hidden px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold keep-white">
+                <i class="fa-solid fa-stop mr-1.5"></i> Stop & Proses AI
+              </button>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:bg-white/10">
+                <i class="fa-solid fa-upload mr-1.5"></i> Unggah Audio
+                <input type="file" accept="audio/*" class="hidden" onchange="handleAudioFileSelected(this)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="tabBtn-notulen" onclick="switchWorkspaceTab('notulen')" class="ws-tab-btn px-4 py-2 rounded-lg text-sm font-bold">Notulen Utama</button>
+            <button id="tabBtn-tindaklanjut" onclick="switchWorkspaceTab('tindaklanjut')" class="ws-tab-btn px-4 py-2 rounded-lg text-sm font-semibold">Tindak Lanjut</button>
+            <button id="tabBtn-transkrip" onclick="switchWorkspaceTab('transkrip')" class="ws-tab-btn px-4 py-2 rounded-lg text-sm font-semibold">Transkrip Lengkap</button>
+            <button id="tabBtn-lampiran" onclick="switchWorkspaceTab('lampiran')" class="ws-tab-btn px-4 py-2 rounded-lg text-sm font-semibold">Lampiran Dokumentasi</button>
+          </div>
+
+          <div id="wsTab-notulen" class="holo-card rounded-3xl p-6 space-y-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Catatan Konteks Notulis (untuk AI)</label>
+              <textarea id="wsCatatanSementara" rows="2" class="holo-input w-full rounded-xl p-3 text-sm" placeholder="Catatan singkat atau daftar peserta/istilah penting..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Kata Pembukaan</label>
+              <textarea id="edKataPembukaan" rows="3" class="holo-input w-full rounded-xl p-3.5 text-sm" placeholder="Narasi pembukaan rapat..."></textarea>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-300">2. Pokok Pembahasan</label>
+                <button type="button" onclick="addPembahasanItem()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-bold">+ Tambah Pembahasan</button>
+              </div>
+              <div id="edPembahasanContainer" class="space-y-3"></div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-300">3. Kesimpulan / Keputusan Rapat</label>
+                <button type="button" onclick="addKesimpulanItem()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-bold">+ Tambah Kesimpulan</button>
+              </div>
+              <div id="edKesimpulanContainer" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div id="wsTab-tindaklanjut" class="hidden holo-card rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">4. Matriks Rencana Tindak Lanjut</h3>
+              <button type="button" onclick="addTindakLanjutItem()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-bold">+ Tambah Tindak Lanjut</button>
+            </div>
+            <div id="edTindakLanjutContainer" class="space-y-3"></div>
+          </div>
+
+          <div id="wsTab-transkrip" class="hidden holo-card rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">Transkrip Lengkap Percakapan (Dapat Diedit & Disimpan)</h3>
+              <span class="text-xs text-slate-400">Format tiap baris: [00:00] Pembicara: "Isi ucapan"</span>
+            </div>
+            <textarea id="edTranskripLengkap" rows="12" class="holo-input w-full rounded-xl p-4 text-sm font-mono" placeholder="Hasil transkripsi suara akan tampil di sini..."></textarea>
+          </div>
+
+          <div id="wsTab-lampiran" class="hidden holo-card rounded-3xl p-6 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Tipe Lampiran</label>
+                <select id="attTipe" class="holo-input w-full rounded-xl px-3 py-2.5 text-xs font-bold">
+                  <option value="Foto Dokumentasi">Foto Dokumentasi</option>
+                  <option value="Daftar Hadir">Daftar Hadir</option>
+                  <option value="Surat Undangan">Surat Undangan</option>
+                  <option value="Bahan Paparan">Bahan Paparan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Keterangan</label>
+                <input id="attKeterangan" type="text" placeholder="Contoh: Foto sesi pembukaan" class="holo-input w-full rounded-xl px-3.5 py-2.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">File (Gambar/PDF, maks. 700 KB)</label>
+                <input id="attFileInput" type="file" accept="image/*,.pdf,.doc,.docx" class="holo-input w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <button type="button" onclick="uploadAttachment()" class="btn-aurora py-2.5 px-4 rounded-xl text-xs font-extrabold keep-white">
+                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Unggah Lampiran
+              </button>
+            </div>
+            <div id="wsAttachmentsGallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: MANAJEMEN USER (SUPER ADMIN / ADMINISTRATOR) -->
+        <section id="view-users" class="hidden space-y-6">
+          <div class="holo-card rounded-3xl p-6 space-y-4">
+            <h2 class="text-lg font-extrabold text-white">Tambah / Edit Hak Akses Pengguna</h2>
+            <form onsubmit="handleSaveUserAccess(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <input type="hidden" id="u_id" />
+              <input type="hidden" id="u_status" />
+              <input id="u_email" type="email" required placeholder="Email pengguna" class="holo-input rounded-xl px-4 py-2.5 text-sm" />
+              <input id="u_nama" type="text" required placeholder="Nama lengkap & gelar" class="holo-input rounded-xl px-4 py-2.5 text-sm" />
+              <input id="u_jabatan" type="text" placeholder="Jabatan / Bidang" class="holo-input rounded-xl px-4 py-2.5 text-sm" />
+              <select id="u_role" class="holo-input rounded-xl px-4 py-2.5 text-sm font-bold">
+                <option value="Notulis">Notulis</option>
+                <option value="Pimpinan">Pimpinan</option>
+                <option value="Administrator">Administrator</option>
+                <option value="Super Admin" id="optRoleSuperAdmin">Super Admin</option>
+              </select>
+              <input id="u_password" type="password" placeholder="Password (kosongkan jika tidak ubah)" class="holo-input rounded-xl px-4 py-2.5 text-sm" />
+              <div class="flex gap-2">
+                <button type="submit" class="btn-aurora flex-1 rounded-xl py-2.5 text-sm font-extrabold keep-white">Simpan User</button>
+                <button type="button" onclick="resetUserForm()" class="px-4 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-300">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="holo-card rounded-3xl overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-xs uppercase text-slate-400">
+                  <th class="py-4 px-6">Email</th>
+                  <th class="py-4 px-5">Nama & Jabatan</th>
+                  <th class="py-4 px-5">Role</th>
+                  <th class="py-4 px-5">Status</th>
+                  <th class="py-4 px-6 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersAccessTableBody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW: PRINT PREVIEW A4 -->
+        <section id="view-print" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <button onclick="switchView('workspace')" class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">
+              ← Kembali ke Editor
+            </button>
+            <div class="flex gap-2">
+              <button onclick="openModalBranding()" id="btnPrintChangeLogo" class="hidden px-4 py-2 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-bold">
+                <i class="fa-solid fa-building-shield mr-1.5"></i> Ubah Kop & Logo
+              </button>
+              <button onclick="window.print()" class="btn-aurora px-5 py-2 rounded-xl text-xs font-extrabold keep-white">
+                <i class="fa-solid fa-print mr-1.5"></i> Cetak / Simpan PDF (A4)
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto pb-8">
+            <div id="printPaperArea" class="a4-paper shadow-2xl"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KUSTOMISASI INSTANSI / PERUSAHAAN & LOGO (KHUSUS SUPER ADMIN)   -->
+  <!-- ===================================================================== -->
+  <div id="modalBranding" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-y-auto">
+    <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-xl w-full space-y-5 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-building-shield text-amber-400"></i>
+            Pengaturan Instansi / Perusahaan & Logo
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Khusus role Super Admin — otomatis diterapkan pada Login, Sidebar, dan Kop Surat A4.</p>
+        </div>
+        <button onclick="document.getElementById('modalBranding').classList.add('hidden')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Preview Logo & Kop Mini -->
+      <div class="p-4 rounded-2xl bg-white text-slate-900 flex items-center gap-4 border border-slate-300">
+        <div id="brandingLogoPreview" class="w-16 h-16 shrink-0 flex items-center justify-center"></div>
+        <div class="flex-1 text-center min-w-0">
+          <div id="brandingPreviewHeader" class="font-bold text-xs uppercase tracking-wide text-slate-900 truncate">PEMERINTAH KABUPATEN KEPAHIANG</div>
+          <div id="brandingPreviewOpd" class="font-extrabold text-sm uppercase text-slate-900 truncate">BADAN KEUANGAN DAERAH</div>
+          <div id="brandingPreviewAddress" class="text-[11px] text-slate-600 truncate">Komplek Perkantoran Pemerintah Kabupaten Kepahiang</div>
+        </div>
+      </div>
+
+      <form onsubmit="saveBrandingSettings(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nama Pemerintah / Perusahaan (Baris 1 Kop Surat)</label>
+          <input id="b_org_header_name" type="text" required oninput="updateBrandingLivePreview()"
+            placeholder="Contoh: PEMERINTAH KABUPATEN KEPAHIANG atau PT MAJU BERSAMA"
+            class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nama OPD / Divisi / Unit Default (Baris 2 Kop Surat)</label>
+          <input id="b_org_default_opd" type="text" required oninput="updateBrandingLivePreview()"
+            placeholder="Contoh: Badan Keuangan Daerah atau Divisi Operasional"
+            class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Alamat / Kontak Kop Surat (Baris 3 Kop Surat)</label>
+          <input id="b_org_address" type="text" oninput="updateBrandingLivePreview()"
+            placeholder="Alamat kantor, telepon, website, atau email instansi/perusahaan"
+            class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Subjudul / Tagline Layar Login</label>
+          <input id="b_org_subtitle" type="text"
+            placeholder="Contoh: Pemerintah Kabupaten Kepahiang • Tata Naskah Dinas"
+            class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Unggah Logo Resmi (PNG transparan / JPG / WebP, maks. 500 KB)</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="b_logo_file" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewBrandingLogoFile(this)"
+              class="holo-input flex-1 rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="resetCustomLogo()" class="px-3 py-2 rounded-xl bg-pink-500/20 text-pink-300 text-xs font-bold hover:bg-pink-500/30">
+              Reset Logo
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('modalBranding').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-slate-300">Batal</button>
+          <button type="submit" class="btn-aurora px-5 py-2 rounded-xl text-xs font-extrabold keep-white">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Identitas & Logo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN GEMINI AI (SUPER ADMIN / ADMIN) -->
+  <div id="modalApiKey" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Pengaturan Gemini AI</h3>
+        <button onclick="document.getElementById('modalApiKey').classList.add('hidden')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Gemini API Key (Google AI Studio)</label>
+          <input id="inputGeminiKey" type="password" placeholder="AIzaSy... (kosongkan jika hanya ganti model)" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Model Gemini</label>
+          <select id="inputGeminiModel" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm font-bold">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Direkomendasikan)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('modalApiKey').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-slate-300">Batal</button>
+        <button onclick="saveApiKeyToServer()" class="btn-aurora px-5 py-2 rounded-xl text-xs font-extrabold keep-white">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI PASSWORD -->
+  <div id="modalChangePassword" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Ganti Password Akun</h3>
+        <button onclick="document.getElementById('modalChangePassword').classList.add('hidden')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password Saat Ini</label>
+          <input id="cp_current" type="password" required class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password Baru (min. 6 karakter)</label>
+          <input id="cp_new" type="password" required minlength="6" class="holo-input w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('modalChangePassword').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-slate-300">Batal</button>
+          <button type="submit" class="btn-aurora px-5 py-2 rounded-xl text-xs font-extrabold keep-white">Perbarui Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

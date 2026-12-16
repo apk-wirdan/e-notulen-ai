@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "e-notulen-ai-kepahiang",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "e-notulen-db",
+      "database_id": "GANTI_DENGAN_DATABASE_ID_D1_ANDA"
+    }
+  ]
+}
