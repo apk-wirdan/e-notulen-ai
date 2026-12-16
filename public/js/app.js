@@ -127,10 +127,24 @@ async function apiFetch(url, options = {}) {
     if (rafId) return;
 
     rafId = requestAnimationFrame(() => {
-      hue = (hue + 1.2) % 360;
+      hue = (hue + 1.5) % 360;
       document.documentElement.style.setProperty('--cursor-x', `${lastX}px`);
       document.documentElement.style.setProperty('--cursor-y', `${lastY}px`);
       document.documentElement.style.setProperty('--dynamic-hue', hue);
+
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar) {
+        const sRect = sidebar.getBoundingClientRect();
+        sidebar.style.setProperty('--sb-mouse-x', `${lastX - sRect.left}px`);
+        sidebar.style.setProperty('--sb-mouse-y', `${lastY - sRect.top}px`);
+      }
+
+      document.querySelectorAll('.holo-card').forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--card-mouse-x', `${lastX - rect.left}px`);
+        card.style.setProperty('--card-mouse-y', `${lastY - rect.top}px`);
+      });
+
       rafId = null;
     });
   }, { passive: true });

@@ -4,12 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E-Notulen AI — Sistem Notula Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body class="min-h-screen antialiased">
-  <!-- Latar Aurora & Sensor Kursor -->
+  <!-- Latar Holographic Aurora & Sensor Kursor (Identik GAS) -->
   <div class="aurora-bg-container no-print">
     <div class="aurora-blob blob-cyan"></div>
     <div class="aurora-blob blob-purple"></div>
@@ -33,68 +36,131 @@
   </template>
 
   <!-- Global Loader -->
-  <div id="globalLoader" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
-    <div class="holo-card rounded-3xl p-8 max-w-sm w-full text-center space-y-4">
-      <div class="w-14 h-14 mx-auto rounded-full border-4 border-cyan-400/30 border-t-cyan-400 animate-spin"></div>
+  <div id="globalLoader" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="holo-card no-lift rounded-3xl p-8 max-w-sm w-full text-center space-y-4">
+      <div class="flex items-end justify-center gap-1.5 h-8">
+        <span class="wave-bar" style="animation-delay:0s"></span>
+        <span class="wave-bar" style="animation-delay:0.15s"></span>
+        <span class="wave-bar" style="animation-delay:0.3s"></span>
+        <span class="wave-bar" style="animation-delay:0.45s"></span>
+        <span class="wave-bar" style="animation-delay:0.6s"></span>
+      </div>
       <h3 id="loaderTitle" class="text-lg font-extrabold text-white">Memproses Data...</h3>
       <p id="loaderSubtitle" class="text-sm text-slate-400">Mohon tunggu sebentar.</p>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LAYAR LOGIN AMAN (MURNI EMAIL + PASSWORD, TANPA LOGIN CEPAT)          -->
+  <!-- HALAMAN UTAMA / LOGIN HOLOGRAPHIC AURORA (TANPA LOGIN CEPAT)          -->
   <!-- ===================================================================== -->
-  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xl no-print">
-    <div class="holo-card rounded-3xl p-8 sm:p-10 w-full max-w-md space-y-6">
-      <div class="text-center space-y-3">
-        <div class="logo-slot w-20 h-20 mx-auto"></div>
-        <div>
-          <h1 class="text-2xl font-extrabold text-aurora">E-NOTULEN AI</h1>
-          <p id="loginOrgSubtitle" class="text-xs font-semibold tracking-wider uppercase text-slate-400 mt-1">
-            Pemerintah Kabupaten Kepahiang &bull; Tata Naskah Dinas
-          </p>
+  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 bg-slate-950/20 backdrop-blur-[2px] overflow-y-auto no-print">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+      <!-- Kolom Kiri: Branding Holographic Aurora (Identik GAS) -->
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left px-2">
+        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-cyan-400/30 text-cyan-300 text-xs font-bold backdrop-blur-md">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          <span>AI Speech-to-Minutes &bull; Tata Naskah Dinas Digital</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-5">
+          <div class="logo-slot w-24 h-24 shrink-0 drop-shadow-[0_0_24px_rgba(6,182,212,0.45)]"></div>
+          <div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              <span class="text-aurora">E-NOTULEN AI</span>
+            </h1>
+            <p id="loginOrgSubtitle" class="text-sm sm:text-base font-bold text-slate-200 mt-1.5">
+              Pemerintah Kabupaten Kepahiang &bull; Tata Naskah Dinas
+            </p>
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+          Platform notulensi rapat cerdas berbasis kecerdasan buatan yang mengubah rekaman suara rapat menjadi
+          <strong class="text-white">Notula Resmi A4</strong> lengkap dengan pembahasan, kesimpulan, matriks tindak lanjut, dan lampiran dokumentasi.
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto lg:mx-0">
+          <div class="holo-card rounded-2xl p-3.5 text-center">
+            <i class="fa-solid fa-microphone-lines text-cyan-400 text-xl mb-1.5"></i>
+            <div class="text-xs font-bold text-white">Rekam & AI</div>
+            <div class="text-[11px] text-slate-400">Transkrip Otomatis</div>
+          </div>
+          <div class="holo-card rounded-2xl p-3.5 text-center">
+            <i class="fa-solid fa-file-signature text-purple-400 text-xl mb-1.5"></i>
+            <div class="text-xs font-bold text-white">Standar A4</div>
+            <div class="text-[11px] text-slate-400">Permendagri 1/2023</div>
+          </div>
+          <div class="holo-card rounded-2xl p-3.5 text-center">
+            <i class="fa-solid fa-shield-halved text-pink-400 text-xl mb-1.5"></i>
+            <div class="text-xs font-bold text-white">Aman & Cepat</div>
+            <div class="text-[11px] text-slate-400">Cloudflare D1</div>
+          </div>
         </div>
       </div>
 
-      <div id="loginErrorMsg" class="hidden p-3.5 rounded-2xl bg-pink-950/80 border border-pink-500/50 text-pink-200 text-xs font-semibold"></div>
+      <!-- Kolom Kanan: Kartu Login Glassmorphism (Murni Email + Password) -->
+      <div class="lg:col-span-5">
+        <div class="holo-card rounded-3xl p-8 space-y-6 shadow-2xl">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-handwriting text-2xl text-cyan-400">Portal Resmi</span>
+              <div class="flex items-end gap-1 h-5">
+                <span class="wave-bar" style="animation-delay:0s"></span>
+                <span class="wave-bar" style="animation-delay:0.2s"></span>
+                <span class="wave-bar" style="animation-delay:0.4s"></span>
+              </div>
+            </div>
+            <h2 class="text-2xl font-extrabold text-white">Masuk ke Aplikasi</h2>
+            <p class="text-xs text-slate-400">Gunakan email terdaftar dan password akun Anda.</p>
+          </div>
 
-      <form onsubmit="handleLoginSubmit(event)" class="space-y-4" autocomplete="off">
-        <div>
-          <label for="loginEmailInput" class="block text-xs font-bold text-slate-300 mb-1.5">Email Terdaftar</label>
-          <input id="loginEmailInput" type="email" required autocomplete="username"
-            placeholder="Masukkan alamat email Anda"
-            class="holo-input w-full rounded-2xl px-4 py-3 text-sm" />
-        </div>
-        <div>
-          <label for="loginPasswordInput" class="block text-xs font-bold text-slate-300 mb-1.5">Password</label>
-          <input id="loginPasswordInput" type="password" required autocomplete="current-password"
-            placeholder="Masukkan password Anda"
-            class="holo-input w-full rounded-2xl px-4 py-3 text-sm" />
-        </div>
-        <button type="submit" class="btn-aurora w-full py-3.5 rounded-2xl font-extrabold text-sm shadow-lg keep-white">
-          <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk ke Sistem
-        </button>
-      </form>
+          <div id="loginErrorMsg" class="hidden p-3.5 rounded-2xl bg-pink-950/80 border border-pink-500/50 text-pink-200 text-xs font-semibold"></div>
 
-      <div class="text-center text-xs text-slate-400 pt-2 border-t border-white/10">
-        Akses khusus pengguna terdaftar &bull; Cloudflare Workers + D1
+          <form onsubmit="handleLoginSubmit(event)" class="space-y-4" autocomplete="off">
+            <div>
+              <label for="loginEmailInput" class="block text-xs font-bold text-slate-300 mb-1.5">Email Terdaftar</label>
+              <div class="relative">
+                <i class="fa-regular fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 text-sm"></i>
+                <input id="loginEmailInput" type="email" required autocomplete="username"
+                  placeholder="nama@instansi.go.id"
+                  class="holo-input w-full rounded-2xl pl-11 pr-4 py-3.5 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="loginPasswordInput" class="block text-xs font-bold text-slate-300 mb-1.5">Password</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-purple-400 text-sm"></i>
+                <input id="loginPasswordInput" type="password" required autocomplete="current-password"
+                  placeholder="Masukkan password Anda"
+                  class="holo-input w-full rounded-2xl pl-11 pr-4 py-3.5 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="btn-aurora w-full py-3.5 rounded-2xl font-extrabold text-sm shadow-lg keep-white">
+              <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk ke Dashboard
+            </button>
+          </form>
+
+          <div class="text-center text-[11px] text-slate-400 pt-3 border-t border-white/10">
+            Autentikasi terenkripsi &bull; Tanpa login cepat publik
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APP SHELL UTAMA                                                       -->
+  <!-- APP SHELL UTAMA (HOLOGRAPHIC AURORA GLASSMORPHISM)                    -->
   <!-- ===================================================================== -->
   <div id="appShell" class="hidden relative z-10 min-h-screen flex">
-    <!-- Sidebar Navigasi -->
+    <!-- Sidebar Transparan Glassmorphism -->
     <aside id="sidebar" class="sidebar-glass w-72 shrink-0 flex flex-col justify-between p-4 no-print">
       <div class="space-y-6">
         <div class="flex items-center justify-between px-2 pt-1">
-          <div class="flex items-center space-x-3 min-w-0">
-            <div class="logo-slot w-11 h-11 shrink-0"></div>
+          <div class="flex items-center space-x-3.5 min-w-0">
+            <div class="logo-slot w-12 h-12 shrink-0"></div>
             <div class="sidebar-text truncate">
-              <div class="font-extrabold text-base text-aurora leading-tight">E-NOTULEN AI</div>
-              <div id="sidebarOrgName" class="text-[11px] text-slate-400 truncate">Pemerintah Kabupaten Kepahiang</div>
+              <div class="font-extrabold text-lg text-aurora leading-tight">E-NOTULEN AI</div>
+              <div id="sidebarOrgName" class="text-[11px] font-semibold text-slate-300 truncate">Pemerintah Kabupaten Kepahiang</div>
             </div>
           </div>
           <button onclick="toggleSidebar()" title="Lipat/Perluas Sidebar" class="p-2 rounded-xl text-slate-300 hover:bg-white/10">
@@ -103,43 +169,43 @@
         </div>
 
         <nav class="space-y-2">
-          <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn nav-btn-active w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-sm">
+          <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn nav-btn-active w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-base">
             <i class="fa-solid fa-chart-pie w-5 text-center"></i>
             <span class="sidebar-text">Dashboard</span>
           </button>
-          <button id="nav-create" onclick="switchView('create')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
-            <i class="fa-solid fa-circle-plus w-5 text-center"></i>
+          <button id="nav-create" onclick="switchView('create')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-slate-200 font-semibold text-base">
+            <i class="fa-solid fa-circle-plus w-5 text-center text-cyan-400"></i>
             <span class="sidebar-text">Buat Rapat Baru</span>
           </button>
-          <button id="nav-list" onclick="switchView('list')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
-            <i class="fa-solid fa-folder-open w-5 text-center"></i>
+          <button id="nav-list" onclick="switchView('list')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-slate-200 font-semibold text-base">
+            <i class="fa-solid fa-folder-open w-5 text-center text-purple-400"></i>
             <span class="sidebar-text">Daftar Rapat</span>
           </button>
-          <button id="nav-workspace" onclick="openLatestMeetingWorkspace('notulen')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
-            <i class="fa-solid fa-microphone-lines w-5 text-center"></i>
+          <button id="nav-workspace" onclick="openLatestMeetingWorkspace('notulen')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-slate-200 font-semibold text-base">
+            <i class="fa-solid fa-microphone-lines w-5 text-center text-pink-400"></i>
             <span class="sidebar-text">Workspace AI</span>
           </button>
-          <button id="nav-users" onclick="switchView('users')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
-            <i class="fa-solid fa-users-gear w-5 text-center"></i>
+          <button id="nav-users" onclick="switchView('users')" class="nav-btn w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-slate-200 font-semibold text-base">
+            <i class="fa-solid fa-users-gear w-5 text-center text-cyan-300"></i>
             <span class="sidebar-text">Hak Akses User</span>
           </button>
-          <button id="nav-branding" onclick="openModalBranding()" class="hidden nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-amber-300 font-semibold text-sm">
+          <button id="nav-branding" onclick="openModalBranding()" class="hidden nav-btn w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-amber-300 font-semibold text-base">
             <i class="fa-solid fa-building-shield w-5 text-center"></i>
             <span class="sidebar-text">Instansi & Logo</span>
           </button>
-          <button id="nav-settings" onclick="openModalApiKey()" class="nav-btn w-full flex items-center space-x-4 px-4 py-3 rounded-2xl text-slate-200 font-semibold text-sm">
-            <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+          <button id="nav-settings" onclick="openModalApiKey()" class="nav-btn w-full flex items-center space-x-4 px-4 py-3.5 rounded-2xl text-slate-200 font-semibold text-base">
+            <i class="fa-solid fa-wand-magic-sparkles w-5 text-center text-purple-300"></i>
             <span class="sidebar-text">Pengaturan AI</span>
           </button>
         </nav>
       </div>
 
       <div class="space-y-2 pt-4 border-t border-white/10">
-        <button onclick="openModalChangePassword()" class="nav-btn w-full flex items-center space-x-4 px-4 py-2.5 rounded-2xl text-slate-300 font-semibold text-xs">
-          <i class="fa-solid fa-key w-5 text-center"></i>
+        <button onclick="openModalChangePassword()" class="nav-btn w-full flex items-center space-x-4 px-4 py-2.5 rounded-2xl text-slate-300 font-semibold text-sm">
+          <i class="fa-solid fa-key w-5 text-center text-cyan-400"></i>
           <span class="sidebar-text">Ganti Password</span>
         </button>
-        <button onclick="logoutApp()" class="nav-btn w-full flex items-center space-x-4 px-4 py-2.5 rounded-2xl text-pink-300 font-semibold text-xs">
+        <button onclick="logoutApp()" class="nav-btn w-full flex items-center space-x-4 px-4 py-2.5 rounded-2xl text-pink-300 font-semibold text-sm">
           <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
           <span class="sidebar-text">Keluar</span>
         </button>
@@ -148,37 +214,42 @@
 
     <!-- Area Konten -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header -->
-      <header class="topbar-glass sticky top-0 z-20 px-6 py-3.5 flex items-center justify-between gap-4 no-print">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="relative hidden md:block w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" placeholder="Cari judul rapat atau unit/OPD..." oninput="handleGlobalSearch(this.value)"
-              class="holo-input w-full rounded-xl pl-9 pr-4 py-2 text-xs" />
+      <!-- Top Header Glass -->
+      <header class="topbar-glass sticky top-0 z-20 px-6 lg:px-8 py-4 flex items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="relative hidden md:block w-80">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 text-xs"></i>
+            <input type="text" placeholder="Cari judul rapat atau OPD/unit..." oninput="handleGlobalSearch(this.value)"
+              class="holo-input w-full rounded-2xl pl-10 pr-4 py-2.5 text-xs" />
           </div>
-          <span id="currentDateBadge" class="text-xs font-semibold text-slate-400 hidden lg:inline-block"></span>
+          <span id="currentDateBadge" class="text-xs font-semibold text-slate-300 hidden xl:inline-block px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10"></span>
         </div>
 
         <div class="flex items-center gap-3">
-          <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang"
-            class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200 hover:bg-white/10">
+          <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Tema Holographic Gelap / Terang"
+            class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:bg-white/10">
             <i id="themeToggleIcon" class="fa-solid fa-sun text-amber-400 mr-1"></i>
             <span id="themeToggleText">Terang</span>
           </button>
 
-          <button id="aiBadgeStatus" onclick="openModalApiKey()" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-pink-500/20 border border-pink-400/40 text-pink-300">
+          <button id="aiBadgeStatus" onclick="openModalApiKey()" class="hidden sm:inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-pink-500/20 border border-pink-400/40 text-pink-300">
             <i class="fa-solid fa-key mr-1.5"></i> Set API Key AI
           </button>
 
-          <div class="text-right">
-            <div id="headerUserName" class="text-sm font-extrabold text-white leading-tight">-</div>
-            <div id="headerUserRole" class="text-[11px] text-slate-400">-</div>
+          <div class="flex items-center gap-3 pl-2 border-l border-white/10">
+            <div class="text-right">
+              <div id="headerUserName" class="text-sm font-extrabold text-white leading-tight">-</div>
+              <div id="headerUserRole" class="text-[11px] text-cyan-300 font-semibold">-</div>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500 via-purple-500 to-pink-500 flex items-center justify-center text-white font-extrabold text-sm shadow-lg keep-white">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
           </div>
         </div>
       </header>
 
       <!-- Toast Notification -->
-      <div id="toastAlert" class="hidden mx-6 mt-4 p-4 rounded-2xl flex items-center justify-between no-print">
+      <div id="toastAlert" class="hidden mx-8 mt-5 p-4 rounded-2xl flex items-center justify-between no-print">
         <div class="flex items-center gap-3">
           <i id="toastIcon" class="fa-solid fa-circle-check text-xl"></i>
           <span id="toastMessage" class="text-sm font-semibold"></span>
@@ -189,58 +260,134 @@
       </div>
 
       <!-- Main Views -->
-      <main class="flex-1 p-6 space-y-6">
-        <!-- VIEW: DASHBOARD -->
+      <main class="flex-1 p-6 lg:p-8 space-y-6">
+        <!-- =============================================================== -->
+        <!-- VIEW: DASHBOARD HOLOGRAPHIC AURORA (IDENTIK GAS)                -->
+        <!-- =============================================================== -->
         <section id="view-dashboard" class="space-y-6">
-          <div class="holo-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <p id="dashboardOrgBadge" class="text-xs font-bold uppercase tracking-wider text-cyan-400">PEMERINTAH KABUPATEN KEPAHIANG</p>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+          <!-- Hero Welcome Card -->
+          <div class="holo-card rounded-3xl p-7 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold uppercase tracking-wider">
+                <i class="fa-solid fa-sparkles"></i>
+                <span id="dashboardOrgBadge">PEMERINTAH KABUPATEN KEPAHIANG</span>
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
                 Selamat Datang, <span id="welcomeUserName" class="text-aurora">Pengguna</span>
               </h2>
-              <p class="text-sm text-slate-400 mt-1">Rekam rapat, transkripsikan otomatis dengan Gemini AI, dan cetak Notula A4 resmi siap tanda tangan.</p>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Rekam rapat secara langsung atau unggah audio untuk menghasilkan <strong class="text-white">Notula Resmi A4</strong> otomatis berbasis Gemini AI.
+              </p>
             </div>
-            <div class="flex flex-wrap gap-2.5 shrink-0">
-              <button onclick="switchView('create')" class="btn-aurora px-5 py-3 rounded-2xl text-sm font-extrabold keep-white">
-                <i class="fa-solid fa-plus mr-2"></i> Agenda Rapat Baru
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <div class="hidden sm:flex items-end gap-1.5 h-10 px-4 py-2 rounded-2xl bg-white/5 border border-white/10 mr-1" title="AI Audio Engine Ready">
+                <span class="wave-bar" style="animation-delay:0s"></span>
+                <span class="wave-bar" style="animation-delay:0.15s"></span>
+                <span class="wave-bar" style="animation-delay:0.3s"></span>
+                <span class="wave-bar" style="animation-delay:0.45s"></span>
+                <span class="wave-bar" style="animation-delay:0.6s"></span>
+              </div>
+              <button onclick="switchView('create')" class="btn-aurora px-6 py-3.5 rounded-2xl text-sm font-extrabold shadow-lg keep-white">
+                <i class="fa-solid fa-plus mr-2"></i> Buat Rapat Baru
               </button>
-              <button onclick="refreshData(true)" class="px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-slate-200 hover:bg-white/10">
-                <i class="fa-solid fa-rotate mr-1.5"></i> Sinkronkan
+              <button onclick="openLatestMeetingWorkspace('notulen')" class="px-5 py-3.5 rounded-2xl bg-white/5 border border-white/15 text-sm font-bold text-cyan-300 hover:bg-white/10">
+                <i class="fa-solid fa-microphone-lines mr-1.5"></i> Buka AI Studio
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="holo-card rounded-2xl p-5">
-              <div class="text-xs font-bold text-slate-400">Total Agenda Rapat</div>
-              <div id="statTotalRapat" class="text-3xl font-extrabold text-white mt-2">0</div>
+          <!-- 4 Kartu Statistik Holographic dengan Ikon Gradien -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="holo-card rounded-3xl p-6 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Agenda</div>
+                <div id="statTotalRapat" class="text-4xl font-extrabold text-white mt-2">0</div>
+                <div class="text-[11px] text-cyan-400 font-semibold mt-1">Tersimpan di D1</div>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border border-cyan-400/30 text-cyan-300 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
             </div>
-            <div class="holo-card rounded-2xl p-5">
-              <div class="text-xs font-bold text-slate-400">Notulen Selesai</div>
-              <div id="statTotalSelesai" class="text-3xl font-extrabold text-cyan-400 mt-2">0</div>
+
+            <div class="holo-card rounded-3xl p-6 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Notulen Selesai</div>
+                <div id="statTotalSelesai" class="text-4xl font-extrabold text-cyan-300 mt-2">0</div>
+                <div class="text-[11px] text-purple-300 font-semibold mt-1">Siap Cetak A4</div>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/30 to-indigo-600/30 border border-purple-400/30 text-purple-300 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-file-circle-check"></i>
+              </div>
             </div>
-            <div class="holo-card rounded-2xl p-5">
-              <div class="text-xs font-bold text-slate-400">Poin Tindak Lanjut</div>
-              <div id="statTotalTL" class="text-3xl font-extrabold text-purple-400 mt-2">0</div>
+
+            <div class="holo-card rounded-3xl p-6 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Tindak Lanjut</div>
+                <div id="statTotalTL" class="text-4xl font-extrabold text-purple-300 mt-2">0</div>
+                <div class="text-[11px] text-pink-300 font-semibold mt-1">Instruksi PIC</div>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500/30 to-rose-600/30 border border-pink-400/30 text-pink-300 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
             </div>
-            <div class="holo-card rounded-2xl p-5">
-              <div class="text-xs font-bold text-slate-400">Pengguna Terdaftar</div>
-              <div id="statTotalUsers" class="text-3xl font-extrabold text-pink-400 mt-2">0</div>
+
+            <div class="holo-card rounded-3xl p-6 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Pengguna Aktif</div>
+                <div id="statTotalUsers" class="text-4xl font-extrabold text-pink-300 mt-2">0</div>
+                <div class="text-[11px] text-slate-400 font-semibold mt-1">Terverifikasi</div>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/30 to-pink-600/30 border border-amber-400/30 text-amber-300 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-users"></i>
+              </div>
             </div>
           </div>
 
-          <div class="holo-card rounded-3xl p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-extrabold text-white">Rapat Terbaru</h3>
-              <button onclick="switchView('list')" class="text-xs font-bold text-cyan-400 hover:underline">Lihat Semua →</button>
+          <!-- Grid Bawah Dashboard: Rapat Terbaru + Alur Cepat AI -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 holo-card rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-extrabold text-white">Agenda Rapat Terbaru</h3>
+                  <p class="text-xs text-slate-400">Klik agenda untuk membuka Workspace AI & Editor Notula</p>
+                </div>
+                <button onclick="switchView('list')" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-xs font-bold text-cyan-300 hover:bg-cyan-500/25">
+                  Lihat Semua →
+                </button>
+              </div>
+              <div id="recentMeetingsList" class="space-y-3"></div>
             </div>
-            <div id="recentMeetingsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+            <div class="lg:col-span-4 holo-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-bolt text-cyan-400"></i> Alur Cepat Notulen AI
+                </h3>
+                <ol class="space-y-3 text-xs text-slate-300">
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 font-extrabold flex items-center justify-center shrink-0">1</span>
+                    <span>Buat agenda rapat baru beserta nama pimpinan dan notulis.</span>
+                  </li>
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 font-extrabold flex items-center justify-center shrink-0">2</span>
+                    <span>Rekam suara langsung atau unggah audio rapat agar dirangkum Gemini AI.</span>
+                  </li>
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 rounded-lg bg-pink-500/20 text-pink-300 font-extrabold flex items-center justify-center shrink-0">3</span>
+                    <span>Tinjau editor, tambahkan foto lampiran, lalu cetak Notula A4 resmi.</span>
+                  </li>
+                </ol>
+              </div>
+              <button onclick="refreshData(true)" class="w-full py-3 rounded-2xl bg-white/5 border border-white/15 text-xs font-bold text-slate-200 hover:bg-white/10">
+                <i class="fa-solid fa-rotate mr-1.5 text-cyan-400"></i> Sinkronkan Database D1
+              </button>
+            </div>
           </div>
         </section>
 
         <!-- VIEW: BUAT RAPAT -->
         <section id="view-create" class="hidden space-y-6">
-          <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto">
+          <div class="holo-card no-lift rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto">
             <h2 class="text-xl font-extrabold text-white mb-1">Buat Agenda Rapat Baru</h2>
             <p class="text-xs text-slate-400 mb-6">Lengkapi metadata rapat untuk kop surat dan lembar pengesahan Notula.</p>
 
@@ -341,7 +488,7 @@
             </div>
           </div>
 
-          <div class="holo-card rounded-3xl overflow-x-auto">
+          <div class="holo-card no-lift rounded-3xl overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-white/10 text-xs uppercase text-slate-400">
@@ -359,7 +506,7 @@
 
         <!-- VIEW: WORKSPACE EDITOR & AI -->
         <section id="view-workspace" class="hidden space-y-5">
-          <div class="holo-card rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="holo-card no-lift rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1">
               <h2 id="wsJudulRapat" class="text-xl font-extrabold text-white">-</h2>
               <div id="wsMetaRapat" class="flex flex-wrap gap-4 text-xs text-slate-400"></div>
@@ -380,7 +527,7 @@
             </div>
           </div>
 
-          <div class="holo-card rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="holo-card no-lift rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="fa-solid fa-microphone-lines text-cyan-400"></i>
@@ -410,7 +557,7 @@
             <button id="tabBtn-lampiran" onclick="switchWorkspaceTab('lampiran')" class="ws-tab-btn px-4 py-2 rounded-lg text-sm font-semibold">Lampiran Dokumentasi</button>
           </div>
 
-          <div id="wsTab-notulen" class="holo-card rounded-3xl p-6 space-y-5">
+          <div id="wsTab-notulen" class="holo-card no-lift rounded-3xl p-6 space-y-5">
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1.5">Catatan Konteks Notulis (untuk AI)</label>
               <textarea id="wsCatatanSementara" rows="2" class="holo-input w-full rounded-xl p-3 text-sm" placeholder="Catatan singkat atau daftar peserta/istilah penting..."></textarea>
@@ -438,7 +585,7 @@
             </div>
           </div>
 
-          <div id="wsTab-tindaklanjut" class="hidden holo-card rounded-3xl p-6 space-y-4">
+          <div id="wsTab-tindaklanjut" class="hidden holo-card no-lift rounded-3xl p-6 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-white">4. Matriks Rencana Tindak Lanjut</h3>
               <button type="button" onclick="addTindakLanjutItem()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-bold">+ Tambah Tindak Lanjut</button>
@@ -446,7 +593,7 @@
             <div id="edTindakLanjutContainer" class="space-y-3"></div>
           </div>
 
-          <div id="wsTab-transkrip" class="hidden holo-card rounded-3xl p-6 space-y-3">
+          <div id="wsTab-transkrip" class="hidden holo-card no-lift rounded-3xl p-6 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-white">Transkrip Lengkap Percakapan (Dapat Diedit & Disimpan)</h3>
               <span class="text-xs text-slate-400">Format tiap baris: [00:00] Pembicara: "Isi ucapan"</span>
@@ -454,7 +601,7 @@
             <textarea id="edTranskripLengkap" rows="12" class="holo-input w-full rounded-xl p-4 text-sm font-mono" placeholder="Hasil transkripsi suara akan tampil di sini..."></textarea>
           </div>
 
-          <div id="wsTab-lampiran" class="hidden holo-card rounded-3xl p-6 space-y-5">
+          <div id="wsTab-lampiran" class="hidden holo-card no-lift rounded-3xl p-6 space-y-5">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1">Tipe Lampiran</label>
@@ -483,7 +630,7 @@
 
         <!-- VIEW: MANAJEMEN USER (SUPER ADMIN / ADMINISTRATOR) -->
         <section id="view-users" class="hidden space-y-6">
-          <div class="holo-card rounded-3xl p-6 space-y-4">
+          <div class="holo-card no-lift rounded-3xl p-6 space-y-4">
             <h2 class="text-lg font-extrabold text-white">Tambah / Edit Hak Akses Pengguna</h2>
             <form onsubmit="handleSaveUserAccess(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               <input type="hidden" id="u_id" />
@@ -505,7 +652,7 @@
             </form>
           </div>
 
-          <div class="holo-card rounded-3xl overflow-x-auto">
+          <div class="holo-card no-lift rounded-3xl overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-white/10 text-xs uppercase text-slate-400">
@@ -544,11 +691,9 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL KUSTOMISASI INSTANSI / PERUSAHAAN & LOGO (KHUSUS SUPER ADMIN)   -->
-  <!-- ===================================================================== -->
+  <!-- MODAL KUSTOMISASI INSTANSI / PERUSAHAAN & LOGO (KHUSUS SUPER ADMIN) -->
   <div id="modalBranding" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print overflow-y-auto">
-    <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-xl w-full space-y-5 my-auto">
+    <div class="holo-card no-lift rounded-3xl p-6 sm:p-8 max-w-xl w-full space-y-5 my-auto">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
@@ -562,7 +707,6 @@
         </button>
       </div>
 
-      <!-- Preview Logo & Kop Mini -->
       <div class="p-4 rounded-2xl bg-white text-slate-900 flex items-center gap-4 border border-slate-300">
         <div id="brandingLogoPreview" class="w-16 h-16 shrink-0 flex items-center justify-center"></div>
         <div class="flex-1 text-center min-w-0">
@@ -620,7 +764,7 @@
 
   <!-- MODAL PENGATURAN GEMINI AI (SUPER ADMIN / ADMIN) -->
   <div id="modalApiKey" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
-    <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4">
+    <div class="holo-card no-lift rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-white">Pengaturan Gemini AI</h3>
         <button onclick="document.getElementById('modalApiKey').classList.add('hidden')" class="text-slate-400 hover:text-white">
@@ -650,7 +794,7 @@
 
   <!-- MODAL GANTI PASSWORD -->
   <div id="modalChangePassword" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 no-print">
-    <div class="holo-card rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4">
+    <div class="holo-card no-lift rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-white">Ganti Password Akun</h3>
         <button onclick="document.getElementById('modalChangePassword').classList.add('hidden')" class="text-slate-400 hover:text-white">
